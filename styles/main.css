@@ -1750,6 +1750,7 @@ code {
     padding: 0.8rem 2rem;
 }
 
+.client-form-panel,
 .payload-preview-panel {
     background-color: var(--bg-secondary);
     border: 1px solid var(--border-color);
