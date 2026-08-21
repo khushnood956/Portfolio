@@ -2,6 +2,22 @@
 // CORE PORTFOLIO ENGINE (scripts/main.js)
 // ==========================================================================
 
+// Initialize theme early to avoid style flash
+(function() {
+    const savedTheme = localStorage.getItem('portfolio-theme') || 'light';
+    if (savedTheme === 'dark') {
+        document.documentElement.classList.add('dark-theme');
+        document.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.add('dark-theme');
+        });
+    } else {
+        document.documentElement.classList.remove('dark-theme');
+        document.addEventListener('DOMContentLoaded', () => {
+            document.body.classList.remove('dark-theme');
+        });
+    }
+})();
+
 document.addEventListener('DOMContentLoaded', () => {
     // State Manager
     const state = {
@@ -51,6 +67,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // INITIALIZATION & DATA LOADING
     // ==========================================================================
     async function init() {
+        setupThemeToggle();
         await loadProjectsData();
         setupNavigation();
         setupProjectFilters();
@@ -68,13 +85,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (cachedProjects) {
             try {
                 const parsed = JSON.parse(cachedProjects);
-                // Self-healing: if cache doesn't have WHATSAPP SPAM DETECTOR (id: 9) or uses old image paths, discard it
+                // Self-healing: if cache doesn't have WHATSAPP SPAM DETECTOR (id: 9), EduConsultant (id: 14), EduLatics (id: 15), or uses old image paths, discard it
                 const hasWsd = parsed.some(p => p.id === 9);
+                const hasNewProj = parsed.some(p => p.id === 14) && parsed.some(p => p.id === 15);
+                const hasNewScreenshots = parsed.some(p => p.id === 14 && p.image && p.image.includes('ecp1.png')) &&
+                                          parsed.some(p => p.id === 15 && p.image && p.image.includes('sms1.png'));
                 const hasUpdatedPaths = parsed.every(p => 
                     (!p.image || p.image.startsWith('project_images/')) && 
                     (!p.images || p.images.every(img => img.startsWith('project_images/')))
                 );
-                if (hasWsd && hasUpdatedPaths) {
+                if (hasWsd && hasNewProj && hasUpdatedPaths && hasNewScreenshots) {
                     state.projects = parsed;
                     console.log('✅ Projects loaded from local CMS cache.');
                     useCache = true;
@@ -113,9 +133,36 @@ document.addEventListener('DOMContentLoaded', () => {
         renderProjects();
     }
 
-    // ==========================================================================
-    // NAVIGATION & LAYOUT
-    // ==========================================================================
+    function setupThemeToggle() {
+        const themeBtn = document.getElementById('themeToggleBtn');
+        if (!themeBtn) return;
+        
+        const sunIcon = themeBtn.querySelector('.sun-icon');
+        const moonIcon = themeBtn.querySelector('.moon-icon');
+        
+        function updateIcons(theme) {
+            if (theme === 'dark') {
+                if (sunIcon) sunIcon.style.display = 'block';
+                if (moonIcon) moonIcon.style.display = 'none';
+            } else {
+                if (sunIcon) sunIcon.style.display = 'none';
+                if (moonIcon) moonIcon.style.display = 'block';
+            }
+        }
+        
+        // Initial icon state
+        const currentTheme = localStorage.getItem('portfolio-theme') || 'light';
+        updateIcons(currentTheme);
+        
+        themeBtn.addEventListener('click', () => {
+            const isDark = document.body.classList.toggle('dark-theme');
+            document.documentElement.classList.toggle('dark-theme', isDark);
+            const newTheme = isDark ? 'dark' : 'light';
+            localStorage.setItem('portfolio-theme', newTheme);
+            updateIcons(newTheme);
+        });
+    }
+
     function setupNavigation() {
         // Sticky header styling on scroll
         window.addEventListener('scroll', () => {
@@ -308,13 +355,31 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     // CASE STUDY SLIDEOUT DRAWER
     // ==========================================================================
+    // ==========================================================================
+    // CASE STUDY SLIDEOUT DRAWER
+    // ==========================================================================
     function setupProjectDrawer() {
         el.drawerClose.addEventListener('click', closeProjectDrawer);
         el.drawerBackdrop.addEventListener('click', closeProjectDrawer);
         
-        // Escape key to close
+        // Escape key to close, Arrow keys to navigate screenshots
         document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeProjectDrawer();
+            if (e.key === 'Escape') {
+                closeProjectDrawer();
+            } else if (state.activeProject) {
+                const images = state.activeProject.images || [state.activeProject.image];
+                if (images.length <= 1) return;
+                
+                if (e.key === 'ArrowLeft') {
+                    let newIdx = state.activeImageIndex - 1;
+                    if (newIdx < 0) newIdx = images.length - 1;
+                    goToSlide(newIdx);
+                } else if (e.key === 'ArrowRight') {
+                    let newIdx = state.activeImageIndex + 1;
+                    if (newIdx >= images.length) newIdx = 0;
+                    goToSlide(newIdx);
+                }
+            }
         });
 
         // Prev/Next slide navigation button event handlers
@@ -349,15 +414,15 @@ document.addEventListener('DOMContentLoaded', () => {
         // Populate Drawer Details
         document.getElementById('drCategory').textContent = project.category;
         document.getElementById('drTitle').textContent = project.title;
-        document.getElementById('drOverview').textContent = project.description;
-        document.getElementById('drProblem').textContent = project.problem || "No description provided.";
-        document.getElementById('drArchitecture').textContent = project.architecture || "In-memory structures built with SOLID principles.";
-        document.getElementById('drChallenges').textContent = project.challenges || "No challenge details provided.";
-        document.getElementById('drLearnings').textContent = project.learnings || "No learning outcomes logged.";
+        document.getElementById('drOverview').innerHTML = formatTextContent(project.description);
+        document.getElementById('drProblem').innerHTML = formatTextContent(project.problem || "No description provided.");
+        document.getElementById('drArchitecture').innerHTML = formatTextContent(project.architecture || "In-memory structures built with SOLID principles.");
+        document.getElementById('drChallenges').innerHTML = formatTextContent(project.challenges || "No challenge details provided.");
+        document.getElementById('drLearnings').innerHTML = formatTextContent(project.learnings || "No learning outcomes logged.");
         
         const drFuture = document.getElementById('drFuture');
         if (drFuture) {
-            drFuture.textContent = project.futureImprovements || "No future upgrades planned.";
+            drFuture.innerHTML = formatTextContent(project.futureImprovements || "No future upgrades planned.");
         }
         
         // Render tech tags
@@ -373,6 +438,16 @@ document.addEventListener('DOMContentLoaded', () => {
             githubBtn.style.display = 'none';
         }
 
+        const liveBtn = document.getElementById('drLive');
+        if (liveBtn) {
+            if (project.live && project.live !== '#' && project.live !== '') {
+                liveBtn.href = project.live;
+                liveBtn.style.display = 'inline-flex';
+            } else {
+                liveBtn.style.display = 'none';
+            }
+        }
+
         // Render Slideshow
         renderSlideshow(project.images || [project.image]);
 
@@ -380,6 +455,18 @@ document.addEventListener('DOMContentLoaded', () => {
         el.drawerBackdrop.classList.add('open');
         el.drawer.classList.add('open');
         document.body.style.overflow = 'hidden'; // Lock background scroll
+    }
+
+    function formatTextContent(text) {
+        if (!text) return '';
+        return text.split('\n\n').map(para => {
+            let formatted = para.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            if (formatted.trim().startsWith('- ') || formatted.trim().startsWith('* ')) {
+                const items = formatted.split(/\n[-*] /).filter(item => item.trim() !== '');
+                return `<ul class="drawer-list" style="margin-left: 1.5rem; margin-bottom: 1rem; list-style-type: disc;">${items.map(item => `<li>${item.trim().replace(/^[-*]\s*/, '')}</li>`).join('')}</ul>`;
+            }
+            return `<p style="margin-bottom: 1rem; line-height: 1.6;">${formatted.replace(/\n/g, '<br>')}</p>`;
+        }).join('');
     }
 
     function closeProjectDrawer() {
@@ -391,19 +478,39 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderSlideshow(images) {
         const slidesContainer = document.getElementById('drSlides');
-        const dotsContainer = document.getElementById('drDots');
+        const thumbsContainer = document.getElementById('drThumbs');
         const prevBtn = document.getElementById('drPrevBtn');
         const nextBtn = document.getElementById('drNextBtn');
 
         if (!slidesContainer) return;
 
         // Render images
-        slidesContainer.innerHTML = images.map(img => `
-            <img class="drawer-slide-img" src="${img}" alt="Screenshot" onerror="this.src='project_images/pic.png'" style="cursor: pointer;">
+        slidesContainer.innerHTML = images.map((img, idx) => `
+            <img class="drawer-slide-img" src="${img}" alt="Screenshot" ${idx === 0 ? '' : 'loading="lazy"'} onerror="this.src='project_images/pic.png'" style="cursor: pointer;">
         `).join('');
 
+        // Render thumbnails
+        if (thumbsContainer) {
+            if (images.length <= 1) {
+                thumbsContainer.style.display = 'none';
+                thumbsContainer.innerHTML = '';
+            } else {
+                thumbsContainer.style.display = 'flex';
+                thumbsContainer.innerHTML = images.map((img, idx) => `
+                    <img class="gallery-thumb ${idx === 0 ? 'active' : ''}" src="${img}" alt="Thumbnail" data-idx="${idx}" onerror="this.src='project_images/pic.png'">
+                `).join('');
+
+                // Attach click listeners to thumbnails
+                thumbsContainer.querySelectorAll('.gallery-thumb').forEach(thumb => {
+                    thumb.addEventListener('click', () => {
+                        const idx = parseInt(thumb.getAttribute('data-idx'));
+                        goToSlide(idx);
+                    });
+                });
+            }
+        }
+
         if (images.length <= 1) {
-            if (dotsContainer) dotsContainer.innerHTML = '';
             if (prevBtn) prevBtn.style.display = 'none';
             if (nextBtn) nextBtn.style.display = 'none';
             slidesContainer.style.transform = 'translateX(0)';
@@ -414,23 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (prevBtn) prevBtn.style.display = 'flex';
         if (nextBtn) nextBtn.style.display = 'flex';
 
-        // Dots indicator
-        if (dotsContainer) {
-            dotsContainer.innerHTML = images.map((_, idx) => `
-                <span class="drawer-gallery-dot ${idx === 0 ? 'active' : ''}" data-idx="${idx}"></span>
-            `).join('');
-
-            // Attach click listeners to dots
-            document.querySelectorAll('.drawer-gallery-dot').forEach(dot => {
-                dot.addEventListener('click', () => {
-                    const idx = parseInt(dot.getAttribute('data-idx'));
-                    goToSlide(idx);
-                });
-            });
-        }
-
         // Allow clicking on the image to advance to the next slide
-        // Remove previous event listener if any (re-add to prevent duplication)
         slidesContainer.onclick = () => {
             if (!state.activeProject) return;
             const imgs = state.activeProject.images || [state.activeProject.image];
@@ -447,14 +538,18 @@ document.addEventListener('DOMContentLoaded', () => {
     function goToSlide(index) {
         state.activeImageIndex = index;
         const slidesContainer = document.getElementById('drSlides');
-        const dots = document.querySelectorAll('.drawer-gallery-dot');
+        const thumbs = document.querySelectorAll('.gallery-thumb');
         
         if (slidesContainer) {
             slidesContainer.style.transform = `translateX(-${index * 100}%)`;
         }
 
-        dots.forEach((dot, idx) => {
-            dot.classList.toggle('active', idx === index);
+        thumbs.forEach((thumb, idx) => {
+            const isActive = idx === index;
+            thumb.classList.toggle('active', isActive);
+            if (isActive) {
+                thumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
         });
     }
 
@@ -464,34 +559,34 @@ document.addEventListener('DOMContentLoaded', () => {
     const explorerData = {
         profile: {
             url: "https://api.khushnood.dev/v1/profile",
-            db: "MySQL",
+            db: "PostgreSQL",
             json: {
                 "name": "Khushnood Ahmad",
-                "role": "Java Backend Developer",
+                "role": "Systems & Backend Developer",
                 "focus": [
-                    "REST APIs",
-                    "Database Normalization (3NF)",
-                    "Clean System Architecture"
+                    "Python & FastAPI",
+                    "PostgreSQL & async SQLAlchemy",
+                    "Secure API Architectures"
                 ]
             }
         },
         skills: {
             url: "https://api.khushnood.dev/v1/skills",
-            db: "MySQL",
+            db: "PostgreSQL",
             json: {
-                "languages": ["Java", "C++", "Python", "SQL", "JavaScript", "Kotlin"],
-                "frameworks": ["Spring Boot", "Spring MVC", "Spring Data JPA", "JUnit"],
-                "databases": ["MySQL", "MongoDB", "Oracle DB"],
-                "methodologies": ["3NF Schema Design", "RESTful Design", "SOLID", "OOP"]
+                "primary_stack": ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy", "Pydantic", "REST APIs"],
+                "security_and_testing": ["JWT", "RBAC", "pytest", "Ruff", "mypy"],
+                "secondary_experience": ["Java", "Spring Boot", "C++", "Kotlin", "PHP/Laravel", "JavaScript"],
+                "databases": ["PostgreSQL", "MySQL", "Oracle DB", "Redis"]
             }
         },
         philosophy: {
             url: "https://api.khushnood.dev/v1/philosophy",
-            db: "In-Memory",
+            db: "Redis",
             json: {
-                "cleanCode": "Write code for humans first, optimized for machines.",
-                "normalization": "Normalize to 3NF to prevent redundancy, index for performance.",
-                "solid": "Decoupled modules are easier to test and extend."
+                "cleanCode": "Write readable code for humans, optimized for async execution.",
+                "securityFirst": "Auth/RBAC must act as the absolute source of truth at the repository level.",
+                "solid": "Decoupled Repository-Service-Router layers isolate business logic cleanly."
             }
         }
     };
@@ -686,29 +781,29 @@ document.addEventListener('DOMContentLoaded', () => {
     // ==========================================================================
     const skillsData = {
         backend: {
-            title: "Java & Spring Boot Core Ecosystem",
-            desc: "Expertise in designing scalable web services, enterprise REST APIs, handling data models, managing configuration properties, and writing production-ready test suites.",
-            tags: ["Java SE/EE", "Spring Boot", "Spring MVC", "Spring JDBC", "REST APIs", "Maven", "Gradle", "JUnit", "SQL"]
+            title: "Python & FastAPI Asynchronous Stack",
+            desc: "Expertise in building high-throughput asynchronous APIs, implementing robust FastAPI routers, scoping SQLAlchemy query filters, and handling Pydantic v2 schemas.",
+            tags: ["Python", "FastAPI", "PostgreSQL", "SQLAlchemy", "Pydantic", "Async Programming", "REST APIs", "Redis", "Alembic"]
         },
         databases: {
-            title: "Data Architecture & Storage Engines",
-            desc: "Proficient in relational schema modeling, normalization (up to 3NF), index optimization, and utilizing document storage systems for high throughput writes and low latency reads.",
-            tags: ["MySQL", "MongoDB", "Oracle SQL", "Database Normalization", "Query Tuning", "ER Diagrams", "Indexes", "Transactions"]
+            title: "Relational & Cache Databases",
+            desc: "Proficient in database design, Third Normal Form (3NF) relational constraints, indexing, transactions, and Redis key-value storage setups.",
+            tags: ["PostgreSQL", "MySQL", "Oracle DB", "Redis", "Normalization (3NF)", "Query Tuning", "Indexes", "Transactions"]
         },
         programming: {
-            title: "Core Programming Fundamentals",
-            desc: "Solid foundation in core object-oriented structures, functional patterns, algorithmic analysis, design patterns, and cross-compiling applications across standard paradigms.",
-            tags: ["Java", "C++", "Python", "JavaScript", "Kotlin", "Data Structures", "Algorithms", "Object-Oriented Design"]
+            title: "Languages & Frameworks",
+            desc: "Strong foundations in systems languages and enterprise frameworks, allowing clean cross-language migration and implementation.",
+            tags: ["Python", "Java", "C++", "Spring Boot", "Kotlin", "PHP/Laravel", "JavaScript", "C++17"]
         },
         tools: {
-            title: "Developer Workflow & Environment Tools",
-            desc: "Command over revision control, terminal debug environments, API testing cycles, dependency lifecycles, and IDE performance profiles.",
-            tags: ["Git", "GitHub", "IntelliJ IDEA", "Postman", "Maven Compiler", "Terminal CLI", "Unix Shell Utilities"]
+            title: "Systems Engineering & Workflow",
+            desc: "Command over code analysis, testing lifecycles, and backend tooling environments to ensure type safety and styling standards.",
+            tags: ["pytest", "Ruff", "mypy", "Git/GitHub", "Docker", "VS Code", "Postman", "Bash CLI"]
         },
         concepts: {
-            title: "Software Engineering Core Concepts",
-            desc: "Rigorous alignment with Clean Code principles, standard data architectures, API interface guidelines, and system modeling methodologies.",
-            tags: ["OOP Principles", "API Design", "Database Modeling", "Clean Code", "Design Patterns", "Systems Architecture"]
+            title: "System Security & Design Pattern",
+            desc: "Rigorous alignment with secure API standards, multi-tenant patterns, role-based authorization scopes, and clean layered architecture.",
+            tags: ["JWT Auth", "RBAC / ABAC", "Multi-Tenancy", "Repository Pattern", "Service Layer", "Clean Code", "OOP & SOLID"]
         }
     };
 

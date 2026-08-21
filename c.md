@@ -13,7 +13,7 @@ This document contains a comprehensive overview of the current state of Khushnoo
 The portfolio is currently a multi-page website built with vanilla HTML, CSS, and JavaScript.
 
 ### Pages:
-1.  **`index.HTML`**: The main landing page. Recently modernized with a premium dark theme.
+1.  **`index.html`**: The main landing page. Recently modernized with a premium dark theme.
     *   Sections: Hero (Introduction), About (Personal story & stats), Projects (Featured), Skills (Categorized), Contact (Email, Phone, Socials).
 2.  **`projects.html`**: A dedicated page listing all projects. 
     *   *Observation:* Currently uses an older, light-themed design that contrasts with the main page.
@@ -41,8 +41,8 @@ The following projects are identified across the site:
 To achieve a "complete structure upgrade," the following steps are recommended:
 
 ### A. Design Uniformity
-*   Upgrade `projects.html` to match the "Premium Dark Theme" of `index.HTML`.
-*   Modernize all individual project pages or replace them with a unified **Project Detail Modal** system in `index.HTML` and `projects.html`.
+*   Upgrade `projects.html` to match the "Premium Dark Theme" of `index.html`.
+*   Modernize all individual project pages or replace them with a unified **Project Detail Modal** system in `index.html` and `projects.html`.
 
 ### B. Structural Enhancements
 *   **Unified Data Source:** Synchronize `projectsData` in `script.js` to include all 8+ projects with full details (images, descriptions, tech stack, github links).
@@ -61,14 +61,14 @@ To enable an AI agent to write an effective upgrade prompt, it requires:
 2.  **Technological Constraints:** Keep it Vanilla (HTML/CSS/JS) or migrate to a framework (React/Tailwind)? *[Current preference seems to be Vanilla with modern CSS].*
 3.  **Design Specs:** The specific color palette (#0f0f1e background, purple/pink gradients) and glassmorphism style.
 4.  **Functional Goals:** "Synchronize projects", "Modernize all sub-pages", "Implement project modals", "Improve SEO/Performance".
-5.  **File Reference:** Explicit list of files (`index.HTML`, `style.css`, `script.js`, `projects.html`) and their roles.
+5.  **File Reference:** Explicit list of files (`index.html`, `style.css`, `script.js`, `projects.html`) and their roles.
 
 ---
 
 ## 6. Suggested AI Prompt for Implementation
 > "I want to upgrade my developer portfolio to a consistent, premium dark theme. 
 > 
-> **Goal:** Modernize all pages (`projects.html` and project detail pages) to match the glassmorphism and gradient aesthetic of `index.HTML`. 
+> **Goal:** Modernize all pages (`projects.html` and project detail pages) to match the glassmorphism and gradient aesthetic of `index.html`. 
 > 
 > **Specific Tasks:**
 > 1. Update `projects.html` with the same navbar, background, and card styles as the main page.

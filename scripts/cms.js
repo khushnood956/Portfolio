@@ -38,13 +38,16 @@ document.addEventListener('DOMContentLoaded', () => {
         if (localData) {
             try {
                 const parsed = JSON.parse(localData);
-                // Self-healing: if cache doesn't have WHATSAPP SPAM DETECTOR (id: 9) or uses old image paths, discard it
+                // Self-healing: if cache doesn't have WHATSAPP SPAM DETECTOR (id: 9), EduConsultant (id: 14), EduLatics (id: 15), or uses old image paths, discard it
                 const hasWsd = parsed.some(p => p.id === 9);
+                const hasNewProj = parsed.some(p => p.id === 14) && parsed.some(p => p.id === 15);
+                const hasNewScreenshots = parsed.some(p => p.id === 14 && p.image && p.image.includes('ecp1.png')) &&
+                                          parsed.some(p => p.id === 15 && p.image && p.image.includes('sms1.png'));
                 const hasUpdatedPaths = parsed.every(p => 
                     (!p.image || p.image.startsWith('project_images/')) && 
                     (!p.images || p.images.every(img => img.startsWith('project_images/')))
                 );
-                if (hasWsd && hasUpdatedPaths) {
+                if (hasWsd && hasNewProj && hasUpdatedPaths && hasNewScreenshots) {
                     state.projects = parsed;
                     console.log('✅ Loaded projects from local cache.');
                     useCache = true;
@@ -298,9 +301,9 @@ document.addEventListener('DOMContentLoaded', () => {
             if (response.ok) {
                 if (!isDelete) {
                     clearForm();
-                    alert('🚀 Permanent sync successful! The project has been automatically written directly to disk (data/projects.json and data/projects.js).');
+                    alert('Permanent sync successful! The project has been automatically written directly to disk (data/projects.json and data/projects.js).');
                 } else {
-                    alert('🚀 Permanent sync successful! The project deletion has been written directly to disk.');
+                    alert('Permanent sync successful! The project deletion has been written directly to disk.');
                 }
             } else {
                 throw new Error('Server responded with an error status: ' + response.status);

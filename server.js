@@ -83,7 +83,7 @@ const server = http.createServer((req, res) => {
 
     // Serve Static Assets
     // Normalize URL path to resolve root index files
-    let urlPath = url === '/' ? '/index.HTML' : url;
+    let urlPath = url === '/' ? '/index.html' : url;
     
     // Decode URI component to handle spaces (%20) in folder names/file paths
     try {

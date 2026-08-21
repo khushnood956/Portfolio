@@ -6,7 +6,7 @@
     <title>Systems Node Catalog | Khushnood Ahmad</title>
     
     <!-- Meta SEO optimization -->
-    <meta name="description" content="A comprehensive database catalog of projects developed by Khushnood Ahmad, including CLI apps, custom schema designs, and Spring Boot backend repositories.">
+    <meta name="description" content="A comprehensive database catalog of projects developed by Khushnood Ahmad, including CLI apps, custom schema designs, and Python/FastAPI backend repositories.">
     <meta name="robots" content="index, follow">
     
     <!-- CSS stylesheet link -->
@@ -60,7 +60,13 @@
                 <li><a href="projects.html" class="nav-link active">Projects</a></li>
                 <li><a href="index.html#learning" class="nav-link">Learning</a></li>
                 <li><a href="index.html#contact" class="nav-link">Contact</a></li>
-                <li class="nav-resume-item"><a href="resume/cv.pdf" download class="nav-link nav-btn-resume" style="border: 1px solid var(--accent); padding: 0.35rem 0.85rem; border-radius: var(--radius-sm); color: var(--accent); margin-left: 0.5rem; transition: var(--transition-fast);">&gt; Download CV</a></li>
+                <li class="nav-theme-toggle-item" style="display: flex; align-items: center; margin-left: 0.5rem;">
+                    <button id="themeToggleBtn" class="nav-link theme-toggle-btn" aria-label="Toggle Theme" style="background: none; border: none; cursor: pointer; padding: 0.35rem; display: flex; align-items: center; justify-content: center; color: var(--accent); transition: var(--transition-fast);">
+                        <svg class="sun-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+                        <svg class="moon-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: block;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+                    </button>
+                </li>
+                <li class="nav-resume-item"><a href="resume/khushnood-backend-developer-isb.pdf" download class="nav-link nav-btn-resume" style="border: 1px solid var(--accent); padding: 0.35rem 0.85rem; border-radius: var(--radius-sm); color: var(--accent); margin-left: 0.5rem; transition: var(--transition-fast);">&gt; Download CV</a></li>
             </ul>
         </div>
     </nav>
@@ -106,40 +112,38 @@
 
         <!-- Scrollable details content -->
         <div class="drawer-content">
-            <!-- Gallery showcase -->
-            <div class="drawer-gallery">
-                <div class="drawer-slides" id="drSlides">
-                    <!-- Injected screenshots -->
-                </div>
-                <button class="drawer-nav-btn prev" id="drPrevBtn" aria-label="Previous slide">&lsaquo;</button>
-                <button class="drawer-nav-btn next" id="drNextBtn" aria-label="Next slide">&rsaquo;</button>
-                <div class="drawer-gallery-nav" id="drDots">
-                    <!-- Slides indicators -->
-                </div>
+            <!-- Short project description -->
+            <div class="drawer-section">
+                <p id="drOverview" style="font-size: 1.05rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 1rem;"></p>
             </div>
 
-            <!-- Overview -->
+            <!-- Problem Solved -->
             <div class="drawer-section">
-                <h4 class="drawer-section-title">Overview</h4>
-                <p id="drOverview">Project overview description.</p>
-            </div>
-
-            <!-- Technical details -->
-            <div class="drawer-section">
-                <h4 class="drawer-section-title">The Engineering Challenge</h4>
+                <h4 class="drawer-section-title">Problem Solved</h4>
                 <p id="drProblem">Problem parameters details.</p>
             </div>
 
+            <!-- Engineering Solution -->
             <div class="drawer-section">
-                <h4 class="drawer-section-title">Relational & Code Architecture</h4>
-                <p id="drArchitecture">Design patterns and structural architectures detailed.</p>
-            </div>
-
-            <div class="drawer-section">
-                <h4 class="drawer-section-title">Key Implementation Challenges</h4>
+                <h4 class="drawer-section-title">Engineering Solution</h4>
                 <p id="drChallenges">Logical constraints and debugging details.</p>
             </div>
 
+            <!-- Technology -->
+            <div class="drawer-section">
+                <h4 class="drawer-section-title">Technology</h4>
+                <div class="drawer-tech-grid" id="drTech" style="margin-bottom: 0.5rem;">
+                    <!-- Badges -->
+                </div>
+            </div>
+
+            <!-- Architecture -->
+            <div class="drawer-section">
+                <h4 class="drawer-section-title">Architecture</h4>
+                <p id="drArchitecture">Design patterns and structural architectures detailed.</p>
+            </div>
+
+            <!-- Learnings and Future upgrades -->
             <div class="drawer-section">
                 <h4 class="drawer-section-title">Technical Learnings & Outcomes</h4>
                 <p id="drLearnings">Insights into collection scaling and optimization.</p>
@@ -150,19 +154,36 @@
                 <p id="drFuture">Spring Security configuration upgrades...</p>
             </div>
 
-            <!-- Tech badges -->
+            <!-- Project Screenshots -->
             <div class="drawer-section">
-                <h4 class="drawer-section-title">System Stack</h4>
-                <div class="drawer-tech-grid" id="drTech">
-                    <!-- Badges -->
+                <h4 class="drawer-section-title">Project Screenshots</h4>
+                <!-- Gallery showcase -->
+                <div class="drawer-gallery">
+                    <div class="gallery-main-wrapper" style="position: relative; aspect-ratio: 16/10; width: 100%; display: flex; align-items: center; justify-content: center; background: var(--bg-terminal); border-bottom: 1px solid var(--border-color); overflow: hidden;">
+                        <div class="drawer-slides" id="drSlides" style="display: flex; width: 100%; height: 100%; transition: transform var(--transition-smooth);">
+                            <!-- Injected screenshots -->
+                        </div>
+                        <button class="drawer-nav-btn prev" id="drPrevBtn" aria-label="Previous slide" style="position: absolute; left: 0.75rem; top: 50%; transform: translateY(-50%);">&lsaquo;</button>
+                        <button class="drawer-nav-btn next" id="drNextBtn" aria-label="Next slide" style="position: absolute; right: 0.75rem; top: 50%; transform: translateY(-50%);">&rsaquo;</button>
+                    </div>
+                    <!-- Thumbnail strip -->
+                    <div class="drawer-gallery-thumbs" id="drThumbs" style="display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.5rem; scrollbar-width: thin;">
+                        <!-- Injected thumbnails -->
+                    </div>
                 </div>
             </div>
 
-            <!-- Footer links -->
-            <div class="drawer-actions">
-                <a href="#" target="_blank" rel="noopener" class="btn btn-primary" id="drGithub">
-                    <span>Inspect Code (GitHub)</span>
-                </a>
+            <!-- Links -->
+            <div class="drawer-section">
+                <h4 class="drawer-section-title">Links</h4>
+                <div class="drawer-actions" style="margin-top: 0.5rem; display: flex; gap: 1rem; flex-wrap: wrap;">
+                    <a href="#" target="_blank" rel="noopener" class="btn btn-primary" id="drGithub">
+                        <span>Inspect Code (GitHub)</span>
+                    </a>
+                    <a href="#" target="_blank" rel="noopener" class="btn btn-secondary" id="drLive" style="display: none;">
+                        <span>Live Demo</span>
+                    </a>
+                </div>
             </div>
         </div>
     </div>
@@ -174,7 +195,8 @@
         <div class="section-container">
             <div class="footer-grid">
                 <div class="footer-copy">
-                    <p>&copy; 2026 Khushnood Ahmad. Crafted with &hearts; & a passion for backend systems.</p>
+                    <p>&copy; 2026 Khushnood Ahmad. All rights reserved.</p>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.25rem;">Backend Engineering &bull; Systems Development &bull; Software Architecture</p>
                 </div>
                 <div class="footer-links">
                     <a href="mailto:khushnoodahmed956@gmail.com" class="footer-link">Email</a>
@@ -187,6 +209,5 @@
 
     <!-- Engine initialization script -->
     <script src="scripts/main.js"></script>
-    <script src="scripts/resume-modal.js"></script>
 </body>
 </html>
