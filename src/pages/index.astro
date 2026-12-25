@@ -1,0 +1,67 @@
+---
+import Layout from '../components/Layout.astro'
+import Icon from '../components/Icon.astro'
+import Card from '../components/Card.astro'
+import { person as me, projects, job } from '../data'
+import { base, path } from '../nav'
+---
+
+<Layout page="" title="Overview" description={me.intro}>
+  <section class="hero">
+    <img src={base + 'terrain.webp'} alt="" width="800" height="400" fetchpriority="high" />
+    <div class="eyebrow">
+      <i></i>
+      {me.role}
+    </div>
+    <h1>{me.name}</h1>
+    <p>{me.intro}</p>
+    <div class="actions">
+      <a class="btn primary" href={base + me.resume} download>
+        <Icon name="download" />
+        Download résumé
+      </a>
+      <a class="btn" href={path('contact')}>
+        <Icon name="contact" />
+        Contact me
+      </a>
+    </div>
+  </section>
+  <div class="section row">
+    <h2>Selected projects</h2>
+    <a href={path('projects')}>
+      All projects <Icon name="arrow" />
+    </a>
+  </div>
+  <div class="grid">
+    {projects.slice(0, 4).map((p) => (
+      <Card p={p} compact />
+    ))}
+  </div>
+  <div class="grid lower">
+    <section>
+      <h2>Experience</h2>
+      <a class="panel" href={path('experience')}>
+        <div class="row">
+          <strong>{job.company}</strong>
+          <Icon name="arrow" />
+        </div>
+        {job.title}
+        <small>{job.date}</small>
+      </a>
+    </section>
+    <section>
+      <h2>Core skills</h2>
+      <a class="panel" href={path('skills')}>
+        <div class="row">
+          <strong>Backend engineering</strong>
+          <Icon name="arrow" />
+        </div>
+        <div class="tags">
+          {job.stack.slice(0, 6).map((x) => (
+            <span>{x}</span>
+          ))}
+        </div>
+      </a>
+    </section>
+  </div>
+</Layout>

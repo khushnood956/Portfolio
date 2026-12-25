@@ -1,0 +1,162 @@
+---
+import { person as me } from '../data'
+import { pages, base, path } from '../nav'
+import Icon from './Icon.astro'
+import '@fontsource-variable/geist/index.css'
+import '../style.css'
+const { page, title, description, detail } = Astro.props
+const url = new URL(Astro.url.pathname, Astro.site)
+const full = page ? title + ' | ' + me.name : me.name + ' | ' + me.role
+const profile = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: me.name,
+  url: new URL(base, Astro.site),
+  sameAs: [me.github, me.linkedin],
+  jobTitle: me.role,
+}
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href={base + 'mark.svg'} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={new URL(base + 'social.png', Astro.site)} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      type="application/ld+json"
+      set:html={JSON.stringify(
+        detail
+          ? {
+              '@context': 'https://schema.org',
+              '@type': 'Article',
+              headline: title,
+              author: profile,
+              description,
+              url,
+            }
+          : profile,
+      )}
+    />
+    <script is:inline>
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('portfolio-theme') ||
+          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <a class="identity" href={base}>
+        <img src={base + 'mark.svg'} width="38" height="38" alt="" />
+        <div>
+          {me.name}
+          <small>{me.role}</small>
+        </div>
+      </a>
+      <button id="menu" aria-label="Navigation" aria-expanded="false" aria-controls="rail">
+        <Icon name="menu" />
+      </button>
+      <div id="rail">
+        <nav aria-label="Primary">
+          {pages.map(([id, name], i) => (
+            <>
+              <small class="label" hidden={i !== 0 && i !== 5}>
+                {i === 0 ? 'Portfolio' : 'Connect'}
+              </small>
+              <a aria-current={page === id ? (detail ? 'location' : 'page') : undefined} href={path(id)}>
+                <Icon name={id || 'overview'} />
+                {name}
+              </a>
+            </>
+          ))}
+        </nav>
+        <div class="net">
+          <small class="label">Elsewhere</small>
+          {[
+            ['github', 'GitHub', me.github],
+            ['linkedin', 'LinkedIn', me.linkedin],
+          ].map(([icon, label, url]) => (
+            <a href={url}>
+              <Icon name={icon} />
+              {label}
+              <Icon name="out" />
+            </a>
+          ))}
+        </div>
+      </div>
+    </header>
+    <div class="frame">
+      <div class="toolbar">
+        <div class="crumb">
+          <Icon name={page || 'overview'} />
+          {detail ? <a href={path('projects')}>Projects</a> : title}
+          {detail && <span> / {title}</span>}
+        </div>
+        <div class="place">
+          <Icon name="pin" />
+          {me.city}
+          <time></time>
+        </div>
+        <button id="theme" aria-label="Dark theme" aria-pressed="false">
+          <Icon name="sun" />
+          <Icon name="moon" />
+        </button>
+      </div>
+      <main tabindex="-1" id="main">
+        <slot />
+      </main>
+    </div>
+    <script>
+      const root = document.documentElement,
+        theme = document.querySelector('#theme')!,
+        menu = document.querySelector('#menu')!
+      function sync() {
+        theme.setAttribute('aria-pressed', String(root.dataset.theme === 'dark'))
+      }
+      sync()
+      theme.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark'
+        sync()
+        try {
+          localStorage.setItem('portfolio-theme', root.dataset.theme)
+        } catch {}
+      })
+      function show(open: boolean) {
+        menu.setAttribute('aria-expanded', String(open))
+        document.body.classList.toggle('open', open)
+      }
+      menu.addEventListener('click', () => show(menu.getAttribute('aria-expanded') !== 'true'))
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && document.body.classList.contains('open')) {
+          show(false)
+          ;(menu as HTMLElement).focus()
+        }
+      })
+      document.addEventListener('focusin', (e) => {
+        if (!(e.target as Element).closest('header')) show(false)
+      })
+      const clock = () =>
+        (document.querySelector('time')!.textContent = new Date().toLocaleTimeString('en-GB', {
+          timeZone: 'Asia/Karachi',
+          hour: '2-digit',
+          minute: '2-digit',
+        }))
+      clock()
+      setInterval(clock, 15000)
+    </script>
+  </body>
+</html>
