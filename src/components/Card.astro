@@ -1,0 +1,48 @@
+---
+import { projects, type Project } from '../data'
+import { path, base } from '../nav'
+import Icon from './Icon.astro'
+interface Props {
+  p: Project
+  compact?: boolean
+}
+const { p, compact } = Astro.props
+const index = projects.indexOf(p)
+---
+
+<a
+  class:list={['card', { compact }]}
+  href={path('projects/' + p.slug)}
+  data-tags={p.tags.join('|')}
+  data-tech={p.tech.join('|')}
+  data-status={p.status}
+  data-group={p.group}
+  data-date={p.date}
+  data-index={index}
+  data-search={[p.name, p.description, ...p.tech, ...p.tags, p.status, p.group].join(' ').toLowerCase()}
+>
+  {index < 4 ? (
+    <img src={base + 'art' + index + '.webp'} width="120" height="100" alt="" />
+  ) : (
+    <div class="symbol" aria-hidden="true">
+      {p.name.slice(0, 2)}
+    </div>
+  )}
+  <div class="copy">
+    <div class="row">
+      <h3>{p.name}</h3>
+      <Icon name="out" />
+    </div>
+    <p>{p.description}</p>
+    {!compact && (
+      <small>
+        {p.group} · {p.status} · {p.period}
+      </small>
+    )}
+    <div class="tags">
+      {p.tech.slice(0, compact ? 2 : 4).map((x) => (
+        <span>{x}</span>
+      ))}
+    </div>
+  </div>
+</a>

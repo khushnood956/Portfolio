@@ -1,1 +1,14 @@
 MODERNIZATION_SUMMARY.md
+node_modules/
+dist/
+.astro/
+test-results/
+playwright-report/
+*.log
+
+# Local editorial notes and review evidence
+/CONTENT_VERIFICATION.md
+/PROJECT_INVENTORY.md
+/PROJECT_RANKING.md
+/PORTFOLIO_REDESIGN_REPORT.md
+/TEST_REPORT.md

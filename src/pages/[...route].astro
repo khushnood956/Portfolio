@@ -1,0 +1,246 @@
+---
+import Layout from '../components/Layout.astro'
+import Directory from '../components/Directory.astro'
+import Icon from '../components/Icon.astro'
+import { projects, job, skills, person as me } from '../data'
+import { pages, path, base } from '../nav'
+export function getStaticPaths() {
+  return [
+    ...pages.slice(1).map(([page, title, description]) => ({
+      params: { route: page },
+      props: { page, title, description, project: undefined },
+    })),
+    ...projects.map((project) => ({
+      params: { route: 'projects/' + project.slug },
+      props: { page: 'projects', title: project.name, description: project.description, project },
+    })),
+  ]
+}
+const { page, title, description, project: p } = Astro.props
+const work = (id: string) => path('projects/' + id)
+const pdf = base + me.resume
+---
+
+<Layout {title} {page} {description} detail={!!p}>
+  {p ? (
+    <article>
+      <a class="text" href={path('projects')}>
+        ← All projects
+      </a>
+      <div class="eyebrow">
+        {p.group} / {p.status}
+      </div>
+      <h1>{p.name}</h1>
+      <p class="lead">{description}</p>
+      <strong>{p.role}</strong>
+      <small>
+        {p.period} · {p.tags.join(' / ')}
+      </small>
+      <div class="tags">
+        {p.tech.map((t) => (
+          <span>{t}</span>
+        ))}
+      </div>
+      {p.flow.length > 0 && (
+        <div class="flow">
+          {p.flow.map((x, i) => (
+            <>
+              {i > 0 && <Icon name="arrow" />}
+              <strong>{x}</strong>
+            </>
+          ))}
+        </div>
+      )}
+      {p.notes.map(([heading, note]) => (
+        <section>
+          <h2>{heading}</h2>
+          <p>{note}</p>
+        </section>
+      ))}
+      {p.images.length > 0 && (
+        <section>
+          <h2>Project screenshots</h2>
+          <div class="grid">
+            {p.images.map(([src, alt]) => (
+              <a class="shot" href={base + src + '1120.webp'}>
+                <img
+                  alt={alt}
+                  loading="lazy"
+                  src={base + src + '1120.webp'}
+                  srcset={base + src + '560.webp 560w, ' + base + src + '1120.webp 1120w'}
+                  sizes="(max-width: 700px) 90vw, 385px"
+                />
+                {alt} ↗
+              </a>
+            ))}
+          </div>
+        </section>
+      )}
+      <div class="actions">
+        {p.repo ? (
+          <a class="btn primary" href={me.github + '/' + p.repo}>
+            <Icon name="github" />
+            Source on GitHub
+          </a>
+        ) : (
+          <p>
+            {p.status === 'Proposal'
+              ? 'Scope only. No software release.'
+              : 'Source is not publicly shared.'}
+          </p>
+        )}
+        {p.slug === 'spotify' && (
+          <a class="btn" href={me.github + '/Spotify-Mockup-Frontend'}>
+            Frontend source ↗
+          </a>
+        )}
+      </div>
+    </article>
+  ) : (
+    <>
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      {page === 'projects' && <Directory />}
+      {page === 'experience' && (
+        <article>
+          <div class="panel">
+            <div class="eyebrow">{job.period}</div>
+            <h2>
+              {job.title} · {job.company}
+            </h2>
+            <p>{job.summary}</p>
+            <div class="tags">
+              {job.stack.map((t) => (
+                <span>{t}</span>
+              ))}
+            </div>
+          </div>
+          {job.notes.map(([heading, note]) => (
+            <section>
+              <h2>{heading}</h2>
+              <p>{note}</p>
+            </section>
+          ))}
+          <p>
+            Six-week internship · Completion certificate issued 31 August 2026. Company source code is
+            private.
+          </p>
+          <a class="text" href={job.site}>
+            Company website ↗
+          </a>
+        </article>
+      )}
+      {page === 'skills' && (
+        <div class="domains">
+          {skills.map(([name, tools, learning, id]) => (
+            <section>
+              <h2>{name}</h2>
+              <div>
+                <strong>{tools}</strong>
+                <p>Developing · {learning}</p>
+                <a class="text" href={work(id)}>
+                  {projects.find((p) => p.slug === id)?.name} →
+                </a>
+              </div>
+            </section>
+          ))}
+        </div>
+      )}
+      {page === 'research' && (
+        <article>
+          <h2>{me.school}</h2>
+          <p>
+            {me.study} · {me.dates}
+          </p>
+          <h2>Research</h2>
+          {projects
+            .filter((q) => q.tags.includes('Research'))
+            .map((q) => (
+              <a class="panel" href={work(q.slug)}>
+                <small>
+                  {q.period} · {q.status}
+                </small>
+                <strong>{q.name} →</strong>
+                <p>{q.description}</p>
+              </a>
+            ))}
+          <h2>Certificates and participation</h2>
+          <section>
+            <strong>Internship certificate · {job.company}</strong>
+            <p>{job.title} · 31 August 2026</p>
+            <a class="text" href={path('experience')}>
+              Engineering work →
+            </a>
+          </section>
+          <section>
+            <strong>{me.training}</strong>
+            <p>Bootcamp participant · {me.organizer} · 14 May 2025</p>
+          </section>
+        </article>
+      )}
+      {page === 'resume' && (
+        <article>
+          <h2>
+            {me.name} · {me.role}
+          </h2>
+          <p>PDF · One A4 page · December 2026</p>
+          <div class="actions">
+            <a class="btn primary" href={pdf} download>
+              <Icon name="download" />
+              Download résumé
+            </a>
+            <a class="btn" href={pdf}>
+              Open PDF <Icon name="out" />
+            </a>
+          </div>
+          <section>
+            <h2>
+              {job.title} · {job.company}
+            </h2>
+            <p>{job.period}</p>
+            <p>{job.summary}</p>
+          </section>
+          <section>
+            <h2>Selected work</h2>
+            {projects.slice(0, 3).map((q) => (
+              <p>
+                <a class="text" href={work(q.slug)}>
+                  {q.name}
+                </a>{' '}
+                · {q.description}
+              </p>
+            ))}
+          </section>
+          <section>
+            <h2>{me.study}</h2>
+            <p>
+              {me.school} · {me.dates}
+            </p>
+          </section>
+        </article>
+      )}
+      {page === 'contact' && (
+        <article>
+          <h2>{me.city}</h2>
+          <p>
+            For engineering roles or freelance inquiries, include your team, the problem you’re solving
+            and your timeline. Email is the best way to discuss availability.
+          </p>
+          {[
+            ['Email', me.email, 'mailto:' + me.email],
+            ['GitHub', me.github, me.github],
+            ['LinkedIn', me.linkedin, me.linkedin],
+          ].map(([name, value, url]) => (
+            <a class="panel" href={url}>
+              <div class="row">
+                <strong>{name}</strong>
+                <Icon name="out" />
+              </div>
+              {value}
+            </a>
+          ))}
+        </article>
+      )}
+    </>
+  )}
+</Layout>
